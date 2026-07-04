@@ -40,7 +40,7 @@ brSoundMixer::brSoundMixer() {
 		return;
 	}
 
-	error = Pa_OpenDefaultStream( &_stream, 0, 2, paFloat32, MIXER_SAMPLE_RATE, 256, 0, brPASoundCallback, this );
+	error = Pa_OpenDefaultStream( &_stream, 0, 2, paFloat32, MIXER_SAMPLE_RATE, 256, brPASoundCallback, this );
 
 	if ( error ) {
 		_stream = NULL;
@@ -54,7 +54,7 @@ brSoundMixer::~brSoundMixer() {
 	if( _stream ) {
 		Pa_StopStream( _stream );
 
-		while ( _stream && Pa_StreamActive( _stream ) );
+		while ( _stream && Pa_IsStreamActive( _stream ) );
 
 		if ( _stream ) Pa_CloseStream( _stream );
 
@@ -94,7 +94,7 @@ brSoundPlayer *brSoundMixer::NextPlayer() {
 }
 
 bool brSoundMixer::StartStream() {
-	if ( !Pa_StreamActive( _stream ) ) {
+	if ( !Pa_IsStreamActive( _stream ) ) {
 		Pa_StartStream( _stream );
 #ifdef WINDOWS
 		SetPriorityClass( GetCurrentProcess(), NORMAL_PRIORITY_CLASS );
@@ -201,7 +201,7 @@ void brFreeSoundData( brSoundData *data ) {
 	delete data;
 }
 
-int brPASoundCallback( void *ibuf, void *obuf, unsigned long fbp, PaTimestamp outTime, void *data ) {
+int brPASoundCallback( const void *ibuf, void *obuf, unsigned long fbp, const PaStreamCallbackTimeInfo *outTime, PaStreamCallbackFlags statusFlags, void *data ) {
 	brSoundMixer *mixer = ( brSoundMixer* )data;
 	brSoundPlayer *player;
 	unsigned int n, p;

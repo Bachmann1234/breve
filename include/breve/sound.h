@@ -28,6 +28,9 @@
 
 #define MIXER_SAMPLE_RATE 44100
 
+struct brSoundData;
+struct brSoundPlayer;
+
 class brSoundMixer {
 	public:
 						brSoundMixer();
@@ -41,7 +44,7 @@ class brSoundMixer {
 
 
 		std::vector< brSoundPlayer* > 	_players;
-		PortAudioStream 		*_stream;
+		PaStream 		*_stream;
 		bool 				_streamShouldEnd;
 
 	private:
@@ -69,7 +72,7 @@ float *brSampleUp( float *in, long frames );
 brSoundData *brLoadSound(char *file);
 void brFreeSoundData(brSoundData *data);
 
-int brPASoundCallback(void *ibuf, void *obuf, unsigned long fbp, PaTimestamp outTime, void *data);
+int brPASoundCallback(const void *ibuf, void *obuf, unsigned long fbp, const PaStreamCallbackTimeInfo *outTime, PaStreamCallbackFlags statusFlags, void *data);
 
 
 
